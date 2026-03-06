@@ -1,7 +1,10 @@
 # Config
 config/sentinel.yaml
+sentinel.yaml
+.env
 
 # Python
+*.pyc
 __pycache__/
 *.py[cod]
 *$py.class
@@ -21,6 +24,10 @@ venv/
 # OS
 .DS_Store
 Thumbs.db
+
+# Data
+*.db
+tests/simulation/data/
 
 # Test
 .pytest_cache/

@@ -1,1 +1,76 @@
-# Sentinel Configuration Example
+# sentinel.yaml — Sentinel framework configuration
+# Copy to sentinel.yaml (gitignored) and fill in your project's values
+
+project:
+  name: "{{ your-project-name }}"
+  critical_paths:          # paths where semantic bugs are most expensive
+    - "src/domain/"
+    - "src/api/"
+  test_paths:
+    domain: "tests/unit/domain/"
+    api: "tests/unit/api/"
+  issue_tracker_file: "ESCALATIONS.md"   # or ISSUES.md, TODO.md, etc.
+  index_file: "CLAUDE.md"               # your project's codebase index
+  default_branch: "main"
+
+enforcement:
+  hooks:
+    silent_failure:
+      enabled: true
+      # Paths where returning empty on exception is dangerous
+      monitored_paths:
+        - "src/api/*.py"
+      blocked_return_patterns:
+        - 'return \[\]'
+        - 'return \{\}'
+      suggestion: "Raise an HTTP error or domain exception instead"
+      lesson_ref: "FL-01"   # reference to your LESSONS_LEARNED.md entry
+
+    raw_string_enum:
+      enabled: false        # enable if your project uses event enums
+      monitored_files:
+        - "src/events/relay.py"
+      enum_class: "EventType"
+      pattern: '==\s*"[A-Z][a-zA-Z]+(ed|d|Updated|Created|Changed|Triggered)"'
+      lesson_ref: "FL-06"
+
+    monetary_precision:
+      enabled: false        # enable for financial applications
+      monitored_paths:
+        - "src/"
+      monetary_variable_pattern: "price|amount|fee|balance|cost|value|pnl|equity|profit|loss|notional"
+      safe_type: "Decimal"
+      unsafe_call: "float"
+      lesson_ref: "FL-XX"
+
+  # Additional custom checks can be added as shell scripts in hooks/checks/
+  custom_checks: []
+
+deploy_gates:
+  issue_tracker_file: "ESCALATIONS.md"
+  gates:
+    - id: "G-01"
+      label: "No open escalations"
+      check: "! grep -qiE 'status.*open' {{ issue_tracker_file }}"
+    - id: "G-02"
+      label: "{{ FILL IN: your second gate }}"
+      check: "{{ FILL IN }}"
+    - id: "G-03"
+      label: "{{ FILL IN: your third gate }}"
+      check: "{{ FILL IN }}"
+    - id: "G-04"
+      label: "{{ FILL IN: your fourth gate }}"
+      check: "{{ FILL IN }}"
+
+session:
+  lessons_learned_file: "LESSONS_LEARNED.md"
+  close_check_enabled: true
+
+simulation:
+  enabled: false
+  config_file: "tests/simulation/config_simulation.yaml"
+  db_dir: "tests/simulation/data/"
+  fake_source:
+    adapter: "zmq"          # zmq | http | redis | custom
+    address: "tcp://127.0.0.1:15557"
+  test_timeout_seconds: 60
